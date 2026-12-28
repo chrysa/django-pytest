@@ -33,3 +33,15 @@ def test_html_renders_findings_and_escapes() -> None:
     assert "<script>" not in out.replace("<scriptt", "")  # no raw injection
     assert "t.py:5" in out
     assert "fix &amp; sanitize" in out
+
+
+def test_html_is_readable_in_both_themes_and_structured() -> None:
+    report = Report()
+    report.add(Finding(check_id="slow", severity=Severity.HIGH, message="slow"))
+    out = render_html(report)
+    assert "prefers-color-scheme: dark" in out
+    assert '<td class="sev high">HIGH</td>' in out
+    assert out.count('scope="col"') == 3
+    assert "<main>" in out
+    assert 'role="region" aria-label="Findings" tabindex="0"' in out
+    assert "Most severe first (1)" in out
