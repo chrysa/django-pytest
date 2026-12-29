@@ -33,7 +33,11 @@ typecheck: ## Run mypy type checking
 
 docker-test: ## Run tests in Docker (CI-compatible)
 	docker build -f Dockerfile.test -t django-pytest-test .
-	docker run --rm django-pytest-test
+	@docker rm -f django-pytest-test-run >/dev/null 2>&1 || true
+	@# coverage.xml is copied out even when a test fails; its container paths become the checkout paths SonarCloud reads.
+	@code=0; docker run --name django-pytest-test-run django-pytest-test || code=$$?; \
+	docker cp django-pytest-test-run:/app/coverage.xml coverage.xml && sed -i 's|<source>/app|<source>$(CURDIR)|' coverage.xml; \
+	docker rm django-pytest-test-run >/dev/null; exit $$code
 
 docker-test-matrix: ## Run tests in Docker across Python x Django (override MATRIX_PYTHON / MATRIX_DJANGO)
 	@fail=0; for py in $(MATRIX_PYTHON); do for dj in $(MATRIX_DJANGO); do \
