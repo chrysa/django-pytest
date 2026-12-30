@@ -30,7 +30,7 @@ class CoverageGapCheck(Check):
         # Prioritize by absolute uncovered lines, then by how far below threshold.
         gaps.sort(key=lambda c: (c.missing_lines, ctx.coverage_threshold - c.line_rate), reverse=True)
 
-        return [
+        findings = [
             Finding(
                 check_id=self.id,
                 severity=self._severity(cov.line_rate, ctx.coverage_threshold),
@@ -40,6 +40,16 @@ class CoverageGapCheck(Check):
             )
             for cov in gaps[:TOP_N]
         ]
+        if len(gaps) > TOP_N:
+            findings.append(
+                Finding(
+                    check_id=self.id,
+                    severity=Severity.INFO,
+                    message=f"{TOP_N} files shown out of {len(gaps)} below the coverage threshold.",
+                    suggestion="Open the coverage report to see the other files.",
+                )
+            )
+        return findings
 
     @staticmethod
     def _severity(rate: float, threshold: float) -> Severity:

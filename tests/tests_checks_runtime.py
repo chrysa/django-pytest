@@ -63,6 +63,15 @@ def test_coverage_gap_prioritizes_most_untested(tmp_path: Path) -> None:
     assert all(f.path != "c.py" for f in findings)
 
 
+def test_coverage_gap_says_how_many_files_are_not_shown(tmp_path: Path) -> None:
+    ctx = _ctx(tmp_path)
+    ctx.coverage = [FileCoverage(filename=f"f{i}.py", line_rate=0.1, missing_lines=i + 1) for i in range(15)]
+    findings = CoverageGapCheck().analyze(ctx)
+    assert len(findings) == 11
+    assert findings[-1].message == "10 files shown out of 15 below the coverage threshold."
+    assert findings[-1].severity == Severity.INFO
+
+
 def test_coverage_gap_without_report_yields_info(tmp_path: Path) -> None:
     findings = CoverageGapCheck().analyze(_ctx(tmp_path))
     assert findings[0].severity == Severity.INFO
