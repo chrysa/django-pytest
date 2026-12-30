@@ -75,6 +75,40 @@ def test_admin_patch_is_idempotent_and_registers_view() -> None:
     assert "django_pytest_report" in names
 
 
+def test_ready_logs_a_broken_admin_patch(monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture) -> None:
+    from django.apps import apps
+
+    def broken() -> None:
+        raise RuntimeError("admin patch is broken")
+
+    monkeypatch.setattr("django_pytest.admin.patch_admin", broken)
+    with caplog.at_level("ERROR", logger="django_pytest.apps"):
+        apps.get_app_config("django_pytest").ready()  # must not raise
+
+    assert "could not register its admin report view" in caplog.text
+    assert "admin patch is broken" in caplog.text
+
+
+@pytest.mark.parametrize("reason", ["setting_off", "admin_not_installed"])
+def test_ready_skips_the_admin_patch_quietly(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture, reason: str
+) -> None:
+    from django.apps import apps
+
+    calls: list[int] = []
+    monkeypatch.setattr("django_pytest.admin.patch_admin", lambda: calls.append(1))
+    config = apps.get_app_config("django_pytest")
+    if reason == "setting_off":
+        monkeypatch.setattr("django.conf.settings.DJANGO_PYTEST_ADMIN", False, raising=False)
+    else:
+        monkeypatch.setattr(apps, "is_installed", lambda name: name != "django.contrib.admin")
+
+    config.ready()
+
+    assert calls == []
+    assert caplog.records == []
+
+
 def test_admin_report_view_renders_html(monkeypatch: pytest.MonkeyPatch) -> None:
     from django_pytest import admin as dp_admin
     from django_pytest.analysis.models import Report
