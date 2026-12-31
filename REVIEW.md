@@ -66,4 +66,3 @@ cross-link or shared-lineage marker is present here to confirm the port. [UNKNOW
 - Every generated claim carries an in-repo evidence pointer or an explicit
   UNKNOWN/INFERENCE tag. No secrets encountered or copied. CLAUDE.md managed blocks
   and generated context files were not modified.
-</content>

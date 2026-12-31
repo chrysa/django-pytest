@@ -40,4 +40,3 @@ only where an in-repo evidence pointer verifies it. Evidence pointers are file p
 See CONSTRAINTS.md — the declared version floors are **contradictory across docs**
 (README says Django ≥4.2; pyproject and ARCHITECTURE say `django>=6.1`). Flagged,
 not resolved (docs-only).
-</content>

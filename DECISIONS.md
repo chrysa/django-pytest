@@ -47,4 +47,3 @@ documented and are independently adoptable.
 
 - Rationale for the `django>=6.1` / `pytest>=9.1.1` floors vs the README's
   "Django ≥4.2 / pytest ≥8" claim: UNKNOWN (contradiction, see REVIEW.md).
-</content>

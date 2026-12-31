@@ -66,4 +66,3 @@ No `[project.scripts]` console script is declared (FACT — ARCHITECTURE.md).
 - Local: `make install|test|test-cov|lint|format|typecheck|ci|docker-test|build`.
 - CI runs tests via Docker (`make docker-test`) and uploads a
   `test-results-<python-version>` coverage artifact consumed by a separate sonar job.
-</content>

@@ -49,4 +49,3 @@ Note: chrysa convention (CONTRIBUTING.md) is to use `make` targets, not to invok
 - [UNKNOWN] Actual last green run, pass/fail counts, and measured coverage % —
   not executed here and no committed report artifact was inspected.
 - [UNKNOWN] Cross-version matrix results (multiple Python/Django/pytest versions).
-</content>

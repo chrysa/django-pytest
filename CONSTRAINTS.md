@@ -48,4 +48,3 @@ Each constraint is tagged: [HARD] enforced by tooling/config, [SOFT] convention,
   Django/pytest floor matrix (only the self-suite's own environment is evidenced).
 - [UNKNOWN] PyPI publication status — `version = "0.1.0"`; README shows
   `pip install django-pytest` but no release/publish evidence is in-repo.
-</content>

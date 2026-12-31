@@ -142,9 +142,7 @@ Thumbs.db
 .claude/worktrees/
 .claude/hooks/*-state.json
 
-.claude-plugin-setup-report.md
-
-# ai-lint: keep secrets and local config out of git
+# prism-ai-lint: keep secrets and local config out of git
 .env
 .env.*
 !.env.example

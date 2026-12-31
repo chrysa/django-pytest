@@ -31,4 +31,3 @@ Terms as used in this repository (FACT unless noted).
 - **Generated context files** — `handover.md`, `ai-instructions.md`,
   `context-map.json`, `llms-full.txt`: machine/agent context produced by
   `scripts/gen_context_files.py` (ADR D-0012); not hand-edited.
-</content>

@@ -11,29 +11,33 @@ help: ## Show available targets
 		awk 'BEGIN{FS=":.*##"}{printf "  %-20s %s\n", $$1, $$2}'
 
 install: ## Install dev dependencies + pre-commit hooks
-	pip install -e ".[dev]"
+	uv sync --locked --extra dev
 	pre-commit install
 
 dev: install ## Alias for install (no separate dev server)
 
 test: ## Run unit tests
-	pytest tests/ --tb=short
+	uv run --locked pytest tests/ --tb=short
 
 test-cov: ## Run tests with coverage
-	pytest tests/ --cov=django_pytest --cov-report=term-missing --cov-report=xml
+	uv run --locked pytest tests/ --cov=django_pytest --cov-report=term-missing --cov-report=xml
 
 lint: ## Run ruff linter
-	ruff check src/django_pytest tests
+	uv run --locked ruff check src/django_pytest tests
 
 format: ## Auto-format code
-	ruff format src/django_pytest tests
+	uv run --locked ruff format src/django_pytest tests
 
 typecheck: ## Run mypy type checking
-	mypy src/django_pytest
+	uv run --locked mypy src/django_pytest
 
 docker-test: ## Run tests in Docker (CI-compatible)
 	docker build -f Dockerfile.test -t django-pytest-test .
-	docker run --rm django-pytest-test
+	@docker rm -f django-pytest-test-run >/dev/null 2>&1 || true
+	@# coverage.xml is copied out even when a test fails; its container paths become the checkout paths SonarCloud reads.
+	@code=0; docker run --name django-pytest-test-run django-pytest-test || code=$$?; \
+	docker cp django-pytest-test-run:/app/coverage.xml coverage.xml && sed -i 's|<source>/app|<source>$(CURDIR)|' coverage.xml; \
+	docker rm django-pytest-test-run >/dev/null; exit $$code
 
 docker-test-matrix: ## Run tests in Docker across Python x Django (override MATRIX_PYTHON / MATRIX_DJANGO)
 	@fail=0; for py in $(MATRIX_PYTHON); do for dj in $(MATRIX_DJANGO); do \
@@ -44,7 +48,7 @@ docker-test-matrix: ## Run tests in Docker across Python x Django (override MATR
 	done; done; exit $$fail
 
 build: ## Build wheel distribution package
-	python -m build
+	uv build
 
 pre-commit: ## Run all pre-commit checks
 	pre-commit run --all-files
@@ -53,5 +57,8 @@ clean: ## Remove build artifacts
 	find . -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null || true
 	rm -rf .pytest_cache .mypy_cache .ruff_cache .coverage build dist *.egg-info 2>/dev/null || true
 
-.PHONY: ci
-ci: lint typecheck test  ## CI: run all checks (lint + typecheck + test)
+.PHONY: lock-check ci
+lock-check: ## Check uv.lock is up to date with pyproject.toml
+	uv lock --check
+
+ci: lock-check lint typecheck test  ## CI: run all checks (lint + typecheck + test)

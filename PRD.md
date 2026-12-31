@@ -56,5 +56,3 @@ this repo's contents. See REVIEW.md → "Contradictions / relationship".
 - Coverage gate `fail_under = 80` (FACT — pyproject.toml / CLAUDE.md).
 - CI (pre-commit, lint, mypy strict, test, sonar) passing (FACT — CONTRIBUTING.md,
   .github/workflows/).
-</content>
-</invoke>

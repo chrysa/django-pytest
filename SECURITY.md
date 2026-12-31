@@ -43,4 +43,3 @@ Notable surfaces to keep in mind (no finding, informational):
    the monkey-patch cannot leak the view when `DJANGO_PYTEST_ADMIN` is unset.
 2. Run the repo's own `/security-review` (or the Senior SecOps agent) on the code,
    per the global CLAUDE.md security rule, before any release/publish.
-</content>
